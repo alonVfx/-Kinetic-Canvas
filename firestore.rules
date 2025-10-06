@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow read/write access to all documents for authenticated users
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Public read access for video generation tasks
+    match /tasks/{taskId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // User-specific data
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Video generation sessions
+    match /sessions/{sessionId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
